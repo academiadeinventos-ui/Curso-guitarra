@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso de Guitarra · Primeras notas: Sol, Do y Re</title>
+<meta name="description" content="Aprende las notas Sol, Do y Re en guitarra y practica con tu micrófono: el programa escucha si tu nota es correcta.">
+<style>
+  :root{
+    --bg:#17100b;
+    --card:#241a12;
+    --card2:#2d2015;
+    --cream:#f7ead2;
+    --muted:#c9b69b;
+    --amber:#f59e0b;
+    --green:#22c55e;
+    --red:#ef4444;
+    --sky:#38bdf8;
+    --rose:#fb7185;
+    --note-color:#f59e0b;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -5%, rgba(245,158,11,.20), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(251,113,133,.12), transparent 60%),
+      var(--bg);
+    color:var(--cream);
+    line-height:1.55;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+
+  /* ---------- Hero ---------- */
+  header.hero{text-align:center;padding:18px 0 8px}
+  .badge-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+  .badge{
+    font-size:13px;font-weight:700;letter-spacing:.02em;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    padding:6px 12px;border-radius:999px;color:var(--cream);
+  }
+  h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:6px 0 10px;font-weight:900}
+  h1 .g{color:var(--amber)} h1 .c{color:var(--sky)} h1 .d{color:var(--rose)}
+  .hero p{color:var(--muted);max-width:720px;margin:0 auto;font-size:17px}
+  .progress-header{
+    display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;
+    font-weight:800;font-size:15px;
+  }
+  .prog-dot{
+    width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    border:2px solid rgba(255,255,255,.25);color:var(--muted);font-size:13px;background:transparent;transition:all .3s;
+  }
+  .prog-dot.doneSol{background:var(--amber);border-color:var(--amber);color:#241a12}
+  .prog-dot.doneDo{background:var(--sky);border-color:var(--sky);color:#241a12}
+  .prog-dot.doneRe{background:var(--rose);border-color:var(--rose);color:#241a12}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 6px}
+  .step{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:14px 16px;text-align:left}
+  .step b{display:block;font-size:15px;margin-bottom:4px}
+  .step span{color:var(--muted);font-size:14px}
+  .step .num{
+    display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#241a12;
+    align-items:center;justify-content:center;font-weight:900;font-size:14px;margin-bottom:8px;
+  }
+
+  /* ---------- Layout & cards ---------- */
+  .layout{display:grid;grid-template-columns:1.12fr .88fr;gap:18px;margin-top:20px;align-items:start}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  .card h2{margin:0 0 6px;font-size:22px}
+  .card h3{margin:0 0 8px;font-size:17px}
+  .card p{color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab-btn{
+    flex:1;min-width:96px;cursor:pointer;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+    color:var(--cream);border-radius:14px;padding:10px 8px;font-size:16px;font-weight:800;transition:all .2s;
+  }
+  .tab-btn small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+  .tab-btn:hover{border-color:rgba(255,255,255,.4)}
+  .tab-btn.active-sol{background:var(--amber);color:#241a12;border-color:var(--amber)}
+  .tab-btn.active-do{background:var(--sky);color:#241a12;border-color:var(--sky)}
+  .tab-btn.active-re{background:var(--rose);color:#241a12;border-color:var(--rose)}
+  .tab-btn.active-sol small,.tab-btn.active-do small,.tab-btn.active-re small{color:#241a12;opacity:.75}
+
+  .note-head{display:flex;gap:18px;align-items:center;margin-bottom:6px}
+  .note-circle{
+    width:104px;height:104px;flex:0 0 104px;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--note-color);color:#241a12;box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 -6px 14px rgba(0,0,0,.18);
+    transition:background .3s;
+  }
+  .note-circle .big{font-size:44px;font-weight:900;line-height:1}
+  .note-circle .letter{font-size:15px;font-weight:800;opacity:.8;letter-spacing:.08em}
+  #lessonDesc{margin:4px 0 0}
+  .completed-badge{
+    display:none;margin-top:8px;font-size:13px;font-weight:800;color:#052e16;background:#86efac;
+    padding:4px 10px;border-radius:999px;
+  }
+  .completed-badge.show{display:inline-block}
+
+  .fretboard-box{background:#17100b;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:10px 8px 4px;margin:14px 0 6px}
+  .fretboard-box svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:4px 4px 10px}
+  .legend i{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:5px}
+  .legend .lp{background:var(--note-color)}
+  .legend .la{background:#22c55e}
+
+  .info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .info-cell{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px;text-align:center}
+  .info-cell small{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .info-cell strong{font-size:16px}
+
+  .alt-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+  .alt-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 12px;font-size:14px;
+  }
+  .alt-item button{
+    cursor:pointer;border:none;background:#22c55e;color:#052e16;font-weight:800;border-radius:999px;padding:6px 12px;font-size:13px;
+  }
+  .alt-item button:hover{filter:brightness(1.12)}
+
+  /* ---------- Buttons ---------- */
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button.btn{
+    cursor:pointer;border:none;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:800;transition:all .15s;
+  }
+  button.btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--amber);color:#241a12}
+  .btn-primary:hover{filter:brightness(1.1)}
+  .btn-green{background:var(--green);color:#052e16}
+  .btn-green:hover{filter:brightness(1.1)}
+  .btn-ghost{background:rgba(255,255,255,.08);color:var(--cream);border:1px solid rgba(255,255,255,.18)!important}
+  .btn-ghost:hover{background:rgba(255,255,255,.14)}
+  .btn-danger{background:var(--red);color:#fff}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .next-btn{display:none}
+  .next-btn.show{display:inline-block}
+
+  /* ---------- Tuner / mic ---------- */
+  .tuner-card{position:sticky;top:14px}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;
+  }
+  .status-pill .dot{width:10px;height:10px;border-radius:50%;background:#9ca3af}
+  .status-pill.live .dot{background:var(--green);animation:pulse 1.1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}50%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+
+  .target-line{margin-top:14px;font-size:16px}
+  .target-line strong{color:var(--note-color);font-size:19px}
+  .detected-wrap{display:flex;align-items:center;gap:18px;margin:14px 0 4px}
+  .detected-note{
+    font-size:64px;font-weight:900;line-height:1;min-width:150px;text-align:center;
+    background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 8px;
+    transition:all .2s;
+  }
+  .detected-note.ok{background:#14532d;border-color:#22c55e;color:#bbf7d0;transform:scale(1.04)}
+  .detected-note.close{background:#713f12;border-color:#f59e0b;color:#fde68a}
+  .detected-note.wrong{color:#fca5a5}
+  .detected-meta{font-size:15px;color:var(--muted)}
+  .detected-meta b{color:var(--cream);font-size:18px;display:block}
+
+  .gauge{position:relative;height:26px;border-radius:13px;margin-top:16px;
+    background:linear-gradient(90deg,#ef4444 0%,#f59e0b 32%,#22c55e 50%,#f59e0b 68%,#ef4444 100%);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45);}
+  .gauge .center-mark{position:absolute;left:50%;top:-5px;bottom:-5px;width:3px;background:#fff;transform:translateX(-50%);border-radius:2px}
+  .needle{
+    position:absolute;top:-7px;width:5px;height:40px;background:#fff;border-radius:3px;
+    box-shadow:0 0 8px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.4);
+    transform:translateX(-50%);left:50%;opacity:.25;transition:left .07s linear;
+  }
+  .gauge-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px;font-weight:700}
+
+  .vol-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--muted);font-weight:700}
+  .vol-outer{flex:1;height:12px;border-radius:7px;background:rgba(255,255,255,.10);overflow:hidden}
+  .vol-inner{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:7px;transition:width .08s}
+
+  .feedback{
+    margin-top:16px;border-radius:14px;padding:13px 15px;font-weight:700;font-size:15px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);min-height:58px;
+  }
+  .feedback.ok{background:#14532d;border-color:#22c55e;color:#dcfce7}
+  .feedback.warn{background:#713f12;border-color:#f59e0b;color:#fef3c7}
+  .feedback.error{background:#7f1d1d;border-color:#ef4444;color:#fee2e2}
+
+  .privacy{margin-top:12px;font-size:12.5px;color:var(--muted)}
+
+  /* ---------- Quiz ---------- */
+  .quiz-box{margin-top:20px;border-top:1px dashed rgba(255,255,255,.18);padding-top:18px}
+  .quiz-dots{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+  .quiz-dots .qdot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted)}
+  .quiz-dots .qdot.active{border-color:#fff;color:#fff;background:rgba(255,255,255,.12)}
+  .quiz-dots .qdot.done{background:var(--green);border-color:var(--green);color:#052e16}
+  .quiz-dots .qdot.done-star{background:var(--amber);border-color:var(--amber);color:#241a12}
+
+  /* ---------- Tuning reference ---------- */
+  .tuning-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+  .tuning-btn{
+    cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--cream);
+    border-radius:14px;padding:12px 6px;text-align:center;transition:all .15s;font-family:inherit;
+  }
+  .tuning-btn:hover{background:rgba(245,158,11,.25);border-color:var(--amber)}
+  .tuning-btn b{display:block;font-size:19px}
+  .tuning-btn span{font-size:12px;color:var(--muted)}
+
+  .full{margin-top:18px}
+  .tips{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+  .tip{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:13px 15px}
+  .tip b{color:var(--amber)}
+  .tip p{margin:4px 0 0;font-size:14.5px}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+  th,td{border:1px solid rgba(255,255,255,.12);padding:9px 10px;text-align:left}
+  th{background:rgba(255,255,255,.07)}
+  td{color:var(--muted)} td b{color:var(--cream)}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px}
+
+  .particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:5}
+
+  @media (max-width:920px){
+    .layout{grid-template-columns:1fr}
+    .tuner-card{position:static}
+    .steps{grid-template-columns:1fr}
+    .info-grid{grid-template-columns:repeat(2,1fr)}
+    .tips{grid-template-columns:1fr}
+    .tuning-grid{grid-template-columns:repeat(3,1fr)}
+    .detected-note{min-width:120px;font-size:52px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badge-row">
+      <span class="badge">🎸 Primeras notas</span>
+      <span class="badge">🎤 Micrófono en vivo</span>
+      <span class="badge">🔒 El audio no sale de tu navegador</span>
+    </div>
+    <h1>Aprende <span class="g">Sol</span>, <span class="c">Do</span> y <span class="d">Re</span> en guitarra</h1>
+    <p>Escucha la nota, mira dónde va tu dedo en el mástil, tócala… y el programa escuchará por el micrófono y te dirá si está <b>correcta</b> o si hay que ajustar.</p>
+    <div class="progress-header">
+      <span>Tu progreso:</span>
+      <span class="prog-dot" id="prog-sol" title="Sol">Sol</span>
+      <span class="prog-dot" id="prog-do" title="Do">Do</span>
+      <span class="prog-dot" id="prog-re" title="Re">Re</span>
+      <span id="progressText">0 / 3 notas</span>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><b>Escucha la nota</b><span>Pulsa «Escuchar» y memoriza cómo suena tu objetivo.</span></div>
+      <div class="step"><span class="num">2</span><b>Mira el mástil</b><span>El punto grande muestra la cuerda y el traste exactos.</span></div>
+      <div class="step"><span class="num">3</span><b>Toca y comprueba</b><span>Activa el micrófono, toca una sola cuerda y mira el resultado.</span></div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ============ LECCIÓN ============ -->
+    <section class="card" id="lessonCard">
+      <div class="tabs" role="tablist" aria-label="Selecciona una nota">
+        <button class="tab-btn" data-nota="sol" role="tab">Sol<small>G · 3ª cuerda</small></button>
+        <button class="tab-btn" data-nota="do" role="tab">Do<small>C · 2ª cuerda, 1º</small></button>
+        <button class="tab-btn" data-nota="re" role="tab">Re<small>D · 4ª cuerda</small></button>
+      </div>
+
+      <div class="note-head">
+        <div class="note-circle" id="noteCircle">
+          <span class="big" id="noteBig">Sol</span>
+          <span class="letter" id="noteLetter">G</span>
+        </div>
+        <div>
+          <h2 id="lessonTitle" style="margin:0">Nota Sol (G)</h2>
+          <p id="lessonDesc"></p>
+          <span class="completed-badge" id="completedBadge">✅ ¡Nota dominada!</span>
+        </div>
+      </div>
+
+      <div class="fretboard-box" id="fretboardBox"></div>
+      <div class="legend">
+        <span><i class="lp"></i>Posición principal (punto grande)</span>
+        <span><i class="la"></i>Posición alternativa (punto verde)</span>
+        <span>El número dentro del punto es tu dedo</span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-cell"><small>Cuerda</small><strong id="infoCuerda">—</strong></div>
+        <div class="info-cell"><small>Traste</small><strong id="infoTraste">—</strong></div>
+        <div class="info-cell"><small>Dedo</small><strong id="infoDedo">—</strong></div>
+        <div class="info-cell"><small>Frecuencia</small><strong id="infoFreq">—</strong></div>
+      </div>
+
+      <h3>También puedes tocarla aquí:</h3>
+      <div class="alt-list" id="altList"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="playBtn" type="button">▶ Escuchar la nota</button>
+        <button class="btn btn-ghost next-btn" id="nextBtn" type="button">Siguiente nota →</button>
+      </div>
+      <p class="small" style="margin-top:12px">💡 Truco: toca la cuerda cerca de la boca de la guitarra, con el pulgar o una púa, y deja que la nota suene 1–2 segundos.</p>
+    </section>
+
+    <!-- ============ MICRÓFONO / AFINADOR ============ -->
+    <section class="card tuner-card" id="tunerCard">
+      <h2>🎤 Practica con tu micrófono</h2>
+      <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Micrófono apagado</span></span>
+
+      <p class="target-line">Objetivo ahora: <strong id="targetLabel">Sol (G3 · 196 Hz)</strong></p>
+
+      <div class="detected-wrap">
+        <div class="detected-note" id="detectedNote">—</div>
+        <div class="detected-meta">
+          <b id="detectedFreq">Sin señal</b>
+          <span id="detectedCents">Toca tu guitarra para empezar</span>
+        </div>
+      </div>
+
+      <div class="gauge" id="gaugeBox" aria-label="Aguja de afinación">
+        <div class="center-mark"></div>
+        <div class="needle" id="needle"></div>
+      </div>
+      <div class="gauge-labels"><span>−50♭ grave</span><span>0 afinado</span><span>+50♯ agudo</span></div>
+
+      <div class="vol-row">
+        <span>Volumen</span>
+        <div class="vol-outer"><div class="vol-inner" id="volumeFill"></div></div>
+      </div>
+
+      <div class="feedback" id="feedbackMsg" aria-live="polite">
+        Pulsa <b>«Escuchar la nota»</b> para oír el objetivo y luego activa el micrófono para intentarlo tú.
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-green" id="micBtn" type="button">🎤 Activar micrófono</button>
+        <button class="btn btn-ghost" id="listenTargetBtn" type="button">▶ Oír objetivo</button>
+      </div>
+      <p class="privacy">🔒 Privacidad: tu voz/guitarra se analiza solo en esta pestaña, en tiempo real. Nada se graba ni se envía a internet.</p>
+      <p class="privacy">⚠️ Si el navegador bloquea el micrófono en la vista previa incrustada, abre la versión en vivo (arriba) o descarga este archivo y ábrelo en Chrome/Edge permitiendo el micrófono.</p>
+
+      <div class="quiz-box">
+        <h3>🎲 Reto final · 10 rondas</h3>
+        <p class="small" id="quizInfo">Mezcla Sol, Do y Re en orden aleatorio. Ganas una ⭐ por cada nota acertada a la primera. ¡A jugar!</p>
+        <div class="quiz-dots" id="quizDots"></div>
+        <div class="btn-row" style="margin-top:6px">
+          <button class="btn btn-primary" id="quizBtn" type="button">🎲 Empezar el reto</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ AFINACIÓN DE REFERENCIA ============ -->
+  <section class="card full">
+    <h2>🎵 Afina tu guitarra primero</h2>
+    <p style="margin-top:2px">Pulsa cada cuerda al aire y gírala con tu afinador (o de oído) hasta que suene igual. Orden estándar: <b>Mi – La – Re – Sol – Si – Mi</b>. Así el micrófono podrá reconocer tus notas.</p>
+    <div class="tuning-grid" id="tuningBtns"></div>
+  </section>
+
+  <!-- ============ CONSEJOS Y TEORÍA ============ -->
+  <section class="card full">
+    <h2>📌 Consejos para que te escuche bien</h2>
+    <div class="tips">
+      <div class="tip"><b>Una cuerda a la vez</b><p>Toca solo la cuerda del objetivo. Si suenan dos cuerdas, el programa no sabrá cuál escuchar.</p></div>
+      <div class="tip"><b>Cerca de la boca</b><p>Pulsa entre la boca y el mástil, con el pulgar. Suena más fuerte y más claro para el micrófono.</p></div>
+      <div class="tip"><b>Ambiente tranquilo</b><p>Cierra la ventana, apaga la tele y acércate al computador. El silencio ayuda mucho a la detección.</p></div>
+      <div class="tip"><b>La aguja al centro</b><p>Si la aguja está a la derecha, tu nota está “alta” (♯); si está a la izquierda, está “baja” (♭). Afina hasta centrarla.</p></div>
+    </div>
+
+    <h3 style="margin-top:22px">Las 3 notas de esta lección</h3>
+    <table>
+      <tr><th>Nota</th><th>En inglés</th><th>Dónde tocarla (principal)</th><th>Suena</th></tr>
+      <tr><td><b>Sol</b></td><td>G3</td><td>3ª cuerda, al aire</td><td>196 Hz</td></tr>
+      <tr><td><b>Do</b></td><td>C4</td><td>2ª cuerda, 1.er traste (índice)</td><td>262 Hz</td></tr>
+      <tr><td><b>Re</b></td><td>D3</td><td>4ª cuerda, al aire</td><td>147 Hz</td></tr>
+    </table>
+    <p class="small" style="margin-top:10px">Dato curioso: en la 2ª cuerda, el 1.er traste es <b>Do</b> y el 3.er es <b>Re</b>. Entre medio, en el 2.º traste, está el <b>Si</b>. ¡Ya tienes casi toda la escala!</p>
+  </section>
+
+  <footer>Curso de Guitarra · Sol · Do · Re — Hecho para practicar en casa 🎸</footer>
+</div>
+<noscript><p style="text-align:center;padding:20px">Este curso necesita JavaScript para escuchar tu guitarra por el micrófono.</p></noscript>
+
+<script>
+"use strict";
+/* =====================================================================
+   DATOS DE LAS NOTAS
+   cuerda: 1 = más aguda (abajo en el diagrama), 6 = más grave (arriba)
+   ===================================================================== */
+const NOTAS = {
+  sol: {
+    nombre: "Sol", letra: "G", clase: 7, color: "#f59e0b", orden: 0,
+    descripcion: "El Sol es la 3.ª cuerda al aire: grave, redonda y fácil. No pongas ningún dedo, solo pulsa esa cuerda. También suena una octava más alta en la 1.ª cuerda, 3.er traste, con el anular.",
+    posiciones: [
+      { cuerda: 3, traste: 0, finger: 0, dedo: "Al aire",        etiqueta: "3ª cuerda · al aire",        freq: 196.00, midi: 55 },
+      { cuerda: 1, traste: 3, finger: 3, dedo: "Anular (3º)",    etiqueta: "1ª cuerda · 3.er traste",    freq: 392.00, midi: 67 },
+      { cuerda: 6, traste: 3, finger: 3, dedo: "Anular (3º)",    etiqueta: "6ª cuerda · 3.er traste",    freq: 98.00,  midi: 43 }
+    ]
+  },
+  do: {
+    nombre: "Do", letra: "C", clase: 0, color: "#38bdf8", orden: 1,
+    descripcion: "El Do está en la 2.ª cuerda, 1.er traste, con el dedo índice. Es solo un semitono más alto que el Si al aire (2ª cuerda sin dedos), así que aprieta bien junto al traste para que suene limpio.",
+    posiciones: [
+      { cuerda: 2, traste: 1, finger: 1, dedo: "Índice (1º)",    etiqueta: "2ª cuerda · 1.er traste",    freq: 261.63, midi: 60 },
+      { cuerda: 5, traste: 3, finger: 3, dedo: "Anular (3º)",    etiqueta: "5ª cuerda · 3.er traste",    freq: 130.81, midi: 48 }
+    ]
+  },
+  re: {
+    nombre: "Re", letra: "D", clase: 2, color: "#fb7185", orden: 2,
+    descripcion: "El Re es la 4.ª cuerda al aire: suena entre el La (5ª) y el Sol (3ª). También está en la 2.ª cuerda, 3.er traste, con el anular — el mismo dedo y traste que el Sol agudo. Entre el Do (1º) y este Re (3º) queda el Si en el 2º traste.",
+    posiciones: [
+      { cuerda: 4, traste: 0, finger: 0, dedo: "Al aire",        etiqueta: "4ª cuerda · al aire",        freq: 146.83, midi: 50 },
+      { cuerda: 2, traste: 3, finger: 3, dedo: "Anular (3º)",    etiqueta: "2ª cuerda · 3.er traste",    freq: 293.66, midi: 62 }
+    ]
+  }
+};
+const ORDEN = ["sol", "do", "re"];
+const NOMBRES_ES = ["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
+const LETRAS     = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const CUERDAS_REF = [
+  { n: 6, nombre: "Mi",  letra: "E2", freq: 82.41  },
+  { n: 5, nombre: "La",  letra: "A2", freq: 110.00 },
+  { n: 4, nombre: "Re",  letra: "D3", freq: 146.83 },
+  { n: 3, nombre: "Sol", letra: "G3", freq: 196.00 },
+  { n: 2, nombre: "Si",  letra: "B3", freq: 246.94 },
+  { n: 1, nombre: "Mi",  letra: "E4", freq: 329.63 }
+];
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+let currentKey = "sol";
+let audioCtx = null;
+let micStream = null;
+let analyser = null;
+let isListening = false;
+let rafId = null;
+let lastDetectTs = 0;
+let buf = null;
+
+let stableOk = 0;              // frames seguidos dentro de la nota objetivo
+let candidateMidi = null;      // nota candidata (para notas incorrectas)
+let candidateCount = 0;
+let successLockUntil = 0;      // evita contar dos veces la misma nota
+let muteUntil = 0;             // mientras suena la referencia, no contar aciertos
+let lastFeedbackKind = "";
+let roundHadError = false;
+
+const completed = { sol: false, do: false, re: false };
+const quiz = { active: false, round: 0, total: 10, stars: 0, lastKey: null, results: [] };
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  tabs: document.querySelectorAll(".tab-btn"),
+  lessonCard: $("lessonCard"), noteCircle: $("noteCircle"), noteBig: $("noteBig"),
+  noteLetter: $("noteLetter"), lessonTitle: $("lessonTitle"), lessonDesc: $("lessonDesc"),
+  completedBadge: $("completedBadge"), fretboardBox: $("fretboardBox"),
+  infoCuerda: $("infoCuerda"), infoTraste: $("infoTraste"), infoDedo: $("infoDedo"), infoFreq: $("infoFreq"),
+  altList: $("altList"), playBtn: $("playBtn"), nextBtn: $("nextBtn"),
+  statusPill: $("statusPill"), statusText: $("statusText"), targetLabel: $("targetLabel"),
+  detectedNote: $("detectedNote"), detectedFreq: $("detectedFreq"), detectedCents: $("detectedCents"),
+  needle: $("needle"), volumeFill: $("volumeFill"), feedback: $("feedbackMsg"),
+  micBtn: $("micBtn"), listenTargetBtn: $("listenTargetBtn"),
+  quizBtn: $("quizBtn"), quizInfo: $("quizInfo"), quizDots: $("quizDots"),
+  progressText: $("progressText"), tunerCard: $("tunerCard")
+};
+
+/* =====================================================================
+   UTILIDADES DE NOTAS
+   ===================================================================== */
+function midiToName(midi) {
+  const clase = ((midi % 12) + 12) % 12;
+  const octava = Math.floor(midi / 12) - 1;
+  return { es: NOMBRES_ES[clase], letra: LETRAS[clase], octava, clase, etiqueta: LETRAS[clase] + octava };
+}
+function freqToInfo(freq) {
+  const midiFloat = 69 + 12 * Math.log2(freq / 440);
+  const midiRound = Math.round(midiFloat);
+  const cents = Math.round((midiFloat - midiRound) * 100);
+  const n = midiToName(midiRound);
+  return { midiFloat, midiRound, cents, ...n };
+}
+function targetData() { return NOTAS[currentKey]; }
+function principalPos() { return targetData().posiciones[0]; }
+function nearestTargetPos(midiFloat) {
+  let best = null, bestDist = Infinity;
+  for (const p of targetData().posiciones) {
+    const d = Math.abs(midiFloat - p.midi);
+    if (d < bestDist) { bestDist = d; best = p; }
+  }
+  return best;
+}
+
+/* =====================================================================
+   AUDIO · sonido de guitarra (Karplus-Strong)
+   ===================================================================== */
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function makePluckBuffer(freq) {
+  const sr = audioCtx.sampleRate;
+  const dur = 2.4;
+  const len = Math.floor(sr * dur);
+  const buffer = audioCtx.createBuffer(1, len, sr);
+  const data = buffer.getChannelData(0);
+  const period = Math.max(2, Math.round(sr / freq));
+  // ráfaga de ruido (con un leve promedio para que no sea tan áspero)
+  for (let i = 0; i < period; i++) {
+    const a = Math.random() * 2 - 1;
+    const b = Math.random() * 2 - 1;
+    data[i] = (a + b) * 0.5;
+  }
+  for (let i = period; i < len; i++) {
+    const next = (i - period + 1 < len) ? data[i - period + 1] : 0;
+    data[i] = 0.996 * 0.5 * (data[i - period] + next);
+  }
+  // fundido final suave
+  const fade = Math.floor(sr * 0.15);
+  for (let i = 0; i < fade; i++) {
+    const idx = len - 1 - i;
+    data[idx] *= (i / fade);
+  }
+  return buffer;
+}
+function playPluck(freq, when = 0, gainVal = 0.9) {
+  ensureAudio();
+  const src = audioCtx.createBufferSource();
+  src.buffer = makePluckBuffer(freq);
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 3800;
+  filter.Q.value = 0.4;
+  const g = audioCtx.createGain();
+  g.gain.value = gainVal;
+  src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+  src.start(audioCtx.currentTime + when);
+}
+function playReference(freq) {
+  muteUntil = Date.now() + 2400; // el micro no debe contar esta nota como acierto tuyo
+  playPluck(freq, 0, 0.95);
+}
+
+/* =====================================================================
+   DETECCIÓN DE TONO (autocorrelación)
+   ===================================================================== */
+function detectPitch(buffer, sampleRate) {
+  const SIZE = buffer.length;
+  let rms = 0;
+  for (let i = 0; i < SIZE; i++) rms += buffer[i] * buffer[i];
+  rms = Math.sqrt(rms / SIZE);
+  if (rms < 0.012) return { freq: -1, rms, clarity: 0 };
+
+  const minPeriod = Math.floor(sampleRate / 1000); // hasta 1000 Hz
+  const maxPeriod = Math.ceil(sampleRate / 50);    // desde 50 Hz
+  const corrs = new Float32Array(maxPeriod + 2);
+  let maxCorr = -Infinity, bestLag = -1;
+
+  for (let lag = minPeriod; lag <= maxPeriod; lag++) {
+    let corr = 0;
+    const limit = SIZE - lag;
+    for (let i = 0; i < limit; i++) corr += buffer[i] * buffer[i + lag];
+    corr /= limit;
+    corrs[lag] = corr;
+    if (corr > maxCorr) { maxCorr = corr; bestLag = lag; }
+  }
+  const clarity = rms > 0 ? Math.max(0, Math.min(1, maxCorr / (rms * rms))) : 0;
+
+  // Prefiere el primer pico fuerte: evita detectar el doble de periodo (octava abajo)
+  let chosenLag = bestLag;
+  for (let lag = minPeriod + 1; lag < bestLag - 1; lag++) {
+    if (corrs[lag] > 0.93 * maxCorr && corrs[lag] >= corrs[lag - 1] && corrs[lag] >= corrs[lag + 1]) {
+      chosenLag = lag;
+      break;
+    }
+  }
+  // Interpolación parabólica para afinar la frecuencia
+  let shift = 0;
+  if (chosenLag > minPeriod && chosenLag < maxPeriod) {
+    const alpha = corrs[chosenLag - 1], beta = corrs[chosenLag], gamma = corrs[chosenLag + 1];
+    const denom = alpha - 2 * beta + gamma;
+    if (denom !== 0) shift = 0.5 * (alpha - gamma) / denom;
+  }
+  const freq = sampleRate / (chosenLag + shift);
+  return { freq, rms, clarity };
+}
+
+/* =====================================================================
+   MICRÓFONO
+   ===================================================================== */
+async function startMic() {
+  ensureAudio();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setFeedback("error", "⚠️ Este navegador no permite usar el micrófono aquí. Prueba abriendo la página en Chrome o Edge desde un enlace seguro (https) o desde tu computador.");
+    return false;
+  }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+  } catch (err) {
+    let msg = "⚠️ No pude acceder al micrófono. Revisa los permisos del navegador (candado 🔒 junto a la dirección) y vuelve a intentarlo.";
+    if (err && (err.name === "NotFoundError" || err.name === "OverconstrainedError")) {
+      msg = "⚠️ No encuentro ningún micrófono. Conecta uno o revisa que tu computador tenga micrófono integrado.";
+    } else if (err && err.name === "NotAllowedError") {
+      msg = "⚠️ Permiso denegado. Pulsa el candado 🔒 de la barra de direcciones, permite el micrófono y recarga la página.";
+    }
+    setFeedback("error", msg);
+    return false;
+  }
+  const source = audioCtx.createMediaStreamSource(micStream);
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 4096;
+  source.connect(analyser);
+  buf = new Float32Array(analyser.fftSize);
+  isListening = true;
+  lastDetectTs = 0;
+  els.statusPill.classList.add("live");
+  els.statusText.textContent = "Escuchando… toca tu nota";
+  els.micBtn.textContent = "⏹ Detener micrófono";
+  els.micBtn.classList.remove("btn-green");
+  els.micBtn.classList.add("btn-danger");
+  setFeedback("", "🎤 ¡Te escucho! Toca la nota objetivo: <b>" + targetData().nombre + "</b> y mantén la nota 1 segundo.");
+  rafId = requestAnimationFrame(micLoop);
+  return true;
+}
+function stopMic() {
+  isListening = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  analyser = null;
+  els.statusPill.classList.remove("live");
+  els.statusText.textContent = "Micrófono apagado";
+  els.micBtn.textContent = "🎤 Activar micrófono";
+  els.micBtn.classList.remove("btn-danger");
+  els.micBtn.classList.add("btn-green");
+  els.detectedNote.textContent = "—";
+  els.detectedNote.className = "detected-note";
+  els.detectedFreq.textContent = "Sin señal";
+  els.detectedCents.textContent = "Activa el micrófono para practicar";
+  els.volumeFill.style.width = "0%";
+  els.needle.style.left = "50%";
+  els.needle.style.opacity = "0.25";
+  stableOk = 0; candidateMidi = null; candidateCount = 0;
+  lastFeedbackKind = "";
+}
+async function toggleMic() {
+  if (isListening) { stopMic(); setFeedback("", "Micrófono apagado. Pulsa «Activar micrófono» cuando quieras practicar otra vez."); }
+  else await startMic();
+}
+
+function micLoop(ts) {
+  if (!isListening || !analyser) return;
+  rafId = requestAnimationFrame(micLoop);
+  if (ts - lastDetectTs < 50) return; // ~20 detecciones por segundo, suficiente y fluido
+  lastDetectTs = ts;
+  analyser.getFloatTimeDomainData(buf);
+  const res = detectPitch(buf, audioCtx.sampleRate);
+  els.volumeFill.style.width = Math.min(100, res.rms * 260) + "%";
+  if (res.freq > 0 && res.clarity > 0.35) handlePitch(res.freq, res);
+  else handleSilence(res.rms);
+}
+
+function setFeedback(kind, html) {
+  if (kind === lastFeedbackKind && els.feedback.innerHTML === html) return;
+  lastFeedbackKind = kind;
+  els.feedback.className = "feedback" + (kind ? " " + kind : "");
+  els.feedback.innerHTML = html;
+}
+
+function handleSilence(rms) {
+  stableOk = 0; candidateMidi = null; candidateCount = 0;
+  els.detectedNote.textContent = "—";
+  els.detectedNote.className = "detected-note";
+  els.detectedFreq.textContent = rms > 0.004 ? "Escucho algo, pero no una nota clara" : "Sin señal";
+  els.detectedCents.textContent = "Toca una sola cuerda, cerca de la boca";
+  els.needle.style.opacity = "0.25";
+  els.needle.style.left = "50%";
+  if (Date.now() > successLockUntil) {
+    setFeedback("", "No escucho una nota clara todavía. Toca la cuerda del objetivo (<b>" +
+      principalPos().etiqueta + "</b>) y deja que suene.");
+  }
+}
+
+function handlePitch(freq, res) {
+  const info = freqToInfo(freq);
+  const td = targetData();
+  const nearPos = nearestTargetPos(info.midiFloat);
+  const centsToTarget = Math.round((info.midiFloat - nearPos.midi) * 100);
+  const isTargetClass = info.clase === td.clase;
+  const exactPosition = td.posiciones.some(p => p.midi === info.midiRound);
+  const within = isTargetClass && Math.abs(info.cents) <= 45;
+
+  // --- Pantalla ---
+  els.detectedNote.textContent = info.es + info.octava;
+  els.detectedNote.className = "detected-note " + (within ? "ok" : (isTargetClass || Math.abs(centsToTarget) <= 55 ? "close" : "wrong"));
+  els.detectedFreq.textContent = freq.toFixed(1) + " Hz · " + info.etiqueta;
+  els.detectedCents.textContent = (info.cents >= 0 ? "+" : "") + info.cents + " cents respecto a " + info.es;
+
+  const clamped = Math.max(-50, Math.min(50, centsToTarget));
+  els.needle.style.left = (50 + (clamped / 50) * 48) + "%";
+  els.needle.style.opacity = "1";
+
+  const now = Date.now();
+
+  // Mientras suena la referencia, no contamos aciertos ni errores
+  if (now < muteUntil) {
+    setFeedback("warn", "🔊 Estás escuchando la referencia… ahora tócala tú con el micrófono activado.");
+    return;
+  }
+  // Recién acertaste: no repetir el conteo con la misma nota sonando
+  if (now < successLockUntil) return;
+
+  if (within) {
+    candidateMidi = info.midiRound; candidateCount++;
+    stableOk++;
+    if (stableOk === 1) {
+      setFeedback("", "🎵 Eso es un <b>" + info.es + "</b>… mantén la nota un segundo más.");
+    }
+    if (stableOk >= 5) onSuccess(info, exactPosition);
+    return;
+  }
+
+  // Nota incorrecta o desafinada: confirmar con varios frames seguidos
+  stableOk = 0;
+  if (info.midiRound === candidateMidi) candidateCount++;
+  else { candidateMidi = info.midiRound; candidateCount = 1; }
+
+  if (candidateCount >= 3) {
+    if (isTargetClass) {
+      setFeedback("warn", "🟡 ¡Es un <b>" + td.nombre + "</b>, pero " +
+        (info.cents > 0 ? "está un poco alto (♯) " : "está un poco bajo (♭) ") +
+        "y en otra posición. Busca: <b>" + principalPos().etiqueta + "</b>.");
+    } else if (Math.abs(centsToTarget) <= 60 && nearPos) {
+      setFeedback("warn", "🟡 Casi… eso es un <b>" + info.es + " (" + info.etiqueta + ")</b>. Necesitas un <b>" +
+        td.nombre + " (" + td.letra + ")</b>: " + principalPos().etiqueta + ".");
+    } else {
+      setFeedback("warn", "🔴 Eso suena a <b>" + info.es + " (" + info.etiqueta + ")</b> y buscamos un <b>" +
+        td.nombre + "</b>. Revisa la cuerda y el traste del diagrama.");
+      if (quiz.active && candidateCount === 4) roundHadError = true;
+    }
+  }
+}
+
+function onSuccess(info, exactPosition) {
+  successLockUntil = Date.now() + 1800;
+  stableOk = 0;
+  const td = targetData();
+  const posFreq = nearestTargetPos(info.midiFloat).freq;
+  playPluck(posFreq, 0, 0.7);
+  playPluck(posFreq * 2, 0.16, 0.45);
+  burstConfetti();
+
+  if (quiz.active) {
+    const starred = !roundHadError;
+    quiz.results.push(starred ? "star" : "done");
+    if (starred) quiz.stars++;
+    renderQuizDots();
+    setFeedback("ok", (starred ? "⭐ ¡PERFECTO! " : "✅ ¡Correcto! ") + "Es un <b>" + td.nombre + " (" + info.etiqueta + ")</b>." +
+      (exactPosition ? " ¡Justo en la posición pedida!" : " Bien tocado."));
+    setTimeout(() => {
+      if (!quiz.active) return;
+      if (quiz.round >= quiz.total) finishQuiz();
+      else { quiz.round++; roundHadError = false; nextQuizRound(); }
+    }, 1300);
+    return;
+  }
+
+  if (!completed[currentKey]) {
+    completed[currentKey] = true;
+    updateProgress();
+  }
+  els.completedBadge.classList.add("show");
+  els.nextBtn.classList.add("show");
+  setFeedback("ok", "🎉 ¡PERFECTO! Eso es un <b>" + td.nombre + " (" + info.etiqueta + ")</b>" +
+    (exactPosition ? " en la posición correcta." : ".") +
+    " ¡Nota dominada! Toca otra vez o sigue con la siguiente.");
+}
+
+/* Pequeña lluvia de confeti */
+function burstConfetti() {
+  const card = els.tunerCard;
+  const colors = ["#f59e0b", "#38bdf8", "#fb7185", "#22c55e", "#f7ead2"];
+  const rect = els.detectedNote.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const cx = rect.left - cardRect.left + rect.width / 2;
+  const cy = rect.top - cardRect.top + rect.height / 2;
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement("span");
+    p.className = "particle";
+    p.style.background = colors[i % colors.length];
+    p.style.left = cx + "px";
+    p.style.top = cy + "px";
+    card.appendChild(p);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 60 + Math.random() * 110;
+    p.animate([
+      { transform: "translate(0,0) scale(1)", opacity: 1 },
+      { transform: "translate(" + Math.cos(ang) * dist + "px," + (Math.sin(ang) * dist + 50) + "px) scale(.4)", opacity: 0 }
+    ], { duration: 850 + Math.random() * 400, easing: "cubic-bezier(.17,.67,.35,1)" })
+      .onfinish = () => p.remove();
+  }
+}
+
+/* =====================================================================
+   DIAGRAMA DEL MÁSTIL (SVG)
+   ===================================================================== */
+function renderFretboard(key) {
+  const td = NOTAS[key];
+  const nutX = 92;
+  const wires = [92, 182, 270, 354, 434, 510, 582];       // trastes 0..6
+  const centers = [137, 226, 312, 394, 472, 546];          // centros de trastes 1..6
+  const endX = 652;
+  const stringY = (cuerda) => 52 + (6 - cuerda) * 34;      // 6 arriba … 1 abajo
+  const fingerText = (f) => f === 0 ? "0" : String(f);
+
+  let svg = "";
+  svg += '<svg viewBox="0 0 680 272" role="img" aria-label="Diagrama del mástil para la nota ' + td.nombre + '">';
+  svg += '<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">' +
+         '<stop offset="0" stop-color="#8a5a2b"/><stop offset=".5" stop-color="#6f4520"/><stop offset="1" stop-color="#59371a"/>' +
+         '</linearGradient></defs>';
+  // mástil y cabezal
+  svg += '<rect x="14" y="28" width="78" height="220" rx="8" fill="#2b1d10"/>';
+  svg += '<rect x="' + nutX + '" y="28" width="' + (endX - nutX) + '" height="220" rx="6" fill="url(#wood)"/>';
+  svg += '<rect x="' + nutX + '" y="28" width="7" height="220" fill="#f3e9d2"/>'; // cejilla
+  // inlays
+  [312, 472].forEach(cx => { svg += '<circle cx="' + cx + '" cy="138" r="8" fill="#f5e6c8" opacity=".75"/>'; });
+  // trastes
+  wires.slice(1).forEach(x => { svg += '<line x1="' + x + '" y1="28" x2="' + x + '" y2="248" stroke="#d9d9d9" stroke-width="3"/>'; });
+  svg += '<line x1="' + endX + '" y1="28" x2="' + endX + '" y2="248" stroke="#d9d9d9" stroke-width="3"/>';
+
+  // resaltar cuerda principal
+  const pp = td.posiciones[0];
+  svg += '<line x1="14" y1="' + stringY(pp.cuerda) + '" x2="' + endX + '" y2="' + stringY(pp.cuerda) +
+         '" stroke="' + td.color + '" stroke-width="10" opacity=".35" stroke-linecap="round"/>';
+
+  // cuerdas
+  const widths = { 6: 4.4, 5: 3.7, 4: 3.0, 3: 2.4, 2: 1.8, 1: 1.3 };
+  for (let c = 6; c >= 1; c--) {
+    const y = stringY(c);
+    svg += '<line x1="14" y1="' + y + '" x2="' + endX + '" y2="' + y + '" stroke="#e8e8e8" stroke-width="' + widths[c] + '"/>';
+    svg += '<text x="664" y="' + (y + 4) + '" fill="#c9b69b" font-size="13" font-weight="700" text-anchor="middle">' + c + '</text>';
+  }
+
+  // posiciones alternativas (verdes, pequeñas)
+  td.posiciones.slice(1).forEach(p => {
+    const y = stringY(p.cuerda);
+    const cx = p.traste === 0 ? 48 : centers[p.traste - 1];
+    svg += '<circle cx="' + cx + '" cy="' + y + '" r="12" fill="#22c55e" stroke="#eafff2" stroke-width="2"/>';
+    svg += '<text x="' + cx + '" y="' + (y + 4) + '" fill="#052e16" font-size="12" font-weight="900" text-anchor="middle">' + fingerText(p.finger) + '</text>';
+  });
+
+  // posición principal (grande)
+  const py = stringY(pp.cuerda);
+  const px = pp.traste === 0 ? 48 : centers[pp.traste - 1];
+  svg += '<circle cx="' + px + '" cy="' + py + '" r="18" fill="' + td.color + '" stroke="#ffffff" stroke-width="3.5"/>';
+  svg += '<text x="' + px + '" y="' + (py + 6) + '" fill="#241a12" font-size="17" font-weight="900" text-anchor="middle">' + fingerText(pp.finger) + '</text>';
+  if (pp.traste === 0) {
+    svg += '<text x="48" y="' + (py - 26) + '" fill="' + td.color + '" font-size="12" font-weight="800" text-anchor="middle">al aire</text>';
+  }
+
+  // números de traste
+  centers.slice(0, 5).forEach((cx, i) => {
+    svg += '<text x="' + cx + '" y="266" fill="#c9b69b" font-size="12" font-weight="700" text-anchor="middle">' + (i + 1) + '</text>';
+  });
+  svg += '<text x="48" y="266" fill="#c9b69b" font-size="12" font-weight="700" text-anchor="middle">0</text>';
+  svg += '</svg>';
+
+  els.fretboardBox.innerHTML = svg;
+}
+
+/* =====================================================================
+   LECCIONES
+   ===================================================================== */
+function setLesson(key, opts = {}) {
+  if (!opts.fromQuiz && quiz.active) endQuiz(false);
+  currentKey = key;
+  const td = NOTAS[key];
+  const pp = td.posiciones[0];
+  const pname = midiToName(pp.midi);
+
+  document.documentElement.style.setProperty("--note-color", td.color);
+  els.tabs.forEach(b => {
+    b.classList.remove("active-sol", "active-do", "active-re");
+    if (b.dataset.nota === key) b.classList.add("active-" + key);
+  });
+  els.noteBig.textContent = td.nombre;
+  els.noteLetter.textContent = td.letra + " · " + pname.etiqueta;
+  els.lessonTitle.textContent = "Nota " + td.nombre + " (" + td.letra + ")";
+  els.lessonDesc.textContent = td.descripcion;
+  els.infoCuerda.textContent = pp.cuerda + "ª cuerda";
+  els.infoTraste.textContent = pp.traste === 0 ? "Al aire" : pp.traste + "º traste";
+  els.infoDedo.textContent = pp.dedo;
+  els.infoFreq.textContent = Math.round(pp.freq) + " Hz · " + pname.etiqueta;
+  els.targetLabel.textContent = td.nombre + " (" + pname.etiqueta + " · " + Math.round(pp.freq) + " Hz)";
+  els.playBtn.textContent = "▶ Escuchar " + td.nombre + " (" + pname.etiqueta + ")";
+
+  els.completedBadge.classList.toggle("show", completed[key]);
+  els.nextBtn.classList.toggle("show", completed[key]);
+  els.nextBtn.textContent = key === "re" ? "🎲 Ir al reto final" : "Siguiente nota →";
+
+  // alternativas con botón de escucha
+  els.altList.innerHTML = "";
+  td.posiciones.slice(1).forEach(p => {
+    const nm = midiToName(p.midi);
+    const row = document.createElement("div");
+    row.className = "alt-item";
+    row.innerHTML = "<span><b>" + p.etiqueta + "</b> · " + p.dedo + " · " + Math.round(p.freq) + " Hz (" + nm.etiqueta + ")</span>";
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "▶ Oír";
+    b.addEventListener("click", () => playReference(p.freq));
+    row.appendChild(b);
+    els.altList.appendChild(row);
+  });
+
+  renderFretboard(key);
+  stableOk = 0; candidateMidi = null; candidateCount = 0;
+  successLockUntil = 0;
+  if (isListening && !opts.fromQuiz) {
+    setFeedback("", "Nuevo objetivo: <b>" + td.nombre + "</b>. Toca <b>" + pp.etiqueta + "</b>.");
+  } else if (isListening && opts.fromQuiz) {
+    setFeedback("", "🎲 Ronda " + quiz.round + " de " + quiz.total + ": toca un <b>" + td.nombre + "</b> (" + pp.etiqueta + ").");
+  }
+}
+
+function updateProgress() {
+  let n = 0;
+  ORDEN.forEach(k => {
+    const dot = $("prog-" + k);
+    dot.classList.remove("doneSol", "doneDo", "doneRe");
+    if (completed[k]) { dot.classList.add("done" + k.charAt(0).toUpperCase() + k.slice(1)); n++; }
+  });
+  els.progressText.textContent = n + " / 3 notas";
+}
+
+/* =====================================================================
+   RETO FINAL
+   ===================================================================== */
+function renderQuizDots() {
+  els.quizDots.innerHTML = "";
+  for (let i = 0; i < quiz.total; i++) {
+    const s = document.createElement("span");
+    s.className = "qdot";
+    if (quiz.active && i === quiz.round - 1) s.classList.add("active");
+    if (quiz.results[i] === "star") { s.classList.add("done-star"); s.textContent = "★"; }
+    else if (quiz.results[i] === "done") { s.classList.add("done"); s.textContent = "✓"; }
+    else s.textContent = i + 1;
+    els.quizDots.appendChild(s);
+  }
+}
+function nextQuizRound() {
+  let key;
+  do { key = ORDEN[Math.floor(Math.random() * ORDEN.length)]; } while (key === quiz.lastKey);
+  quiz.lastKey = key;
+  setLesson(key, { fromQuiz: true });
+  renderQuizDots();
+  els.quizInfo.innerHTML = "Ronda <b>" + quiz.round + "/" + quiz.total + "</b> · Estrellas: <b>" + quiz.stars + "</b>. Toca un <b>" +
+    NOTAS[key].nombre + "</b>.";
+}
+async function startQuiz() {
+  quiz.active = true;
+  quiz.round = 1;
+  quiz.stars = 0;
+  quiz.results = [];
+  quiz.lastKey = null;
+  roundHadError = false;
+  els.quizBtn.textContent = "🔄 Reiniciar reto";
+  if (!isListening) {
+    setFeedback("", "🎲 Reto activado. Primero enciendo el micrófono…");
+    const ok = await startMic();
+    if (!ok) { quiz.active = false; els.quizBtn.textContent = "🎲 Empezar el reto"; renderQuizDots(); return; }
+  }
+  nextQuizRound();
+  els.tunerCard.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function endQuiz(showMsg) {
+  quiz.active = false;
+  els.quizBtn.textContent = "🎲 Empezar el reto";
+  renderQuizDots();
+  if (showMsg) {
+    els.quizInfo.innerHTML = "Reto terminado: <b>" + quiz.stars + "/" + quiz.total + " estrellas</b>. Pulsa para jugar otra vez.";
+  }
+}
+function finishQuiz() {
+  endQuiz(true);
+  playPluck(196, 0, 0.8); playPluck(261.63, 0.22, 0.8); playPluck(293.66, 0.44, 0.8); playPluck(587.33, 0.7, 0.7);
+  muteUntil = Date.now() + 2000;
+  burstConfetti();
+  let msg;
+  if (quiz.stars >= 9) msg = "🏆 ¡Oído perfecto! Casi sin errores. Ya dominas Sol, Do y Re.";
+  else if (quiz.stars >= 7) msg = "🎉 ¡Muy bien! Solo unos pocos fallos. Repite las notas que cuesten.";
+  else if (quiz.stars >= 4) msg = "👍 Buen intento. Vuelve a las lecciones de arriba, escucha cada nota y prueba de nuevo.";
+  else msg = "💪 Así se empieza. Practica cada nota en su lección (escuchar → mirar el mástil → tocar) y vuelve al reto.";
+  setFeedback("ok", msg + " Resultado: <b>" + quiz.stars + "/" + quiz.total + " estrellas</b>.");
+}
+
+/* =====================================================================
+   BOTONES DE AFINACIÓN DE REFERENCIA
+   ===================================================================== */
+function renderTuningButtons() {
+  const box = $("tuningBtns");
+  CUERDAS_REF.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tuning-btn";
+    b.innerHTML = "<b>" + c.n + "ª · " + c.nombre + "</b><span>" + c.letra + " · " + Math.round(c.freq) + " Hz ▶</span>";
+    b.addEventListener("click", () => playReference(c.freq));
+    box.appendChild(b);
+  });
+}
+
+/* =====================================================================
+   EVENTOS E INICIO
+   ===================================================================== */
+els.tabs.forEach(btn => btn.addEventListener("click", () => setLesson(btn.dataset.nota)));
+els.playBtn.addEventListener("click", () => playReference(principalPos().freq));
+els.listenTargetBtn.addEventListener("click", () => playReference(principalPos().freq));
+els.micBtn.addEventListener("click", toggleMic);
+els.quizBtn.addEventListener("click", startQuiz);
+els.nextBtn.addEventListener("click", () => {
+  if (currentKey === "re") {
+    els.tunerCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    startQuiz();
+  } else {
+    setLesson(ORDEN[targetData().orden + 1]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
+renderTuningButtons();
+setLesson("sol");
+renderQuizDots();
+updateProgress();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
